@@ -59,8 +59,8 @@ class SAC:
         ).to(device)
         self.actor_optim = optim.Adam(self.actor.parameters(), lr=lr)
 
-        self.critic = Critic(state_dim, action_dim, hidden_dim).to(device)
-        self.critic_target = Critic(state_dim, action_dim, hidden_dim).to(device)
+        self.critic = Critic(state_dim, action_dim, hidden_dim, activation=self.activation).to(device)
+        self.critic_target = Critic(state_dim, action_dim, hidden_dim, activation=self.activation).to(device)
         self.critic_target.load_state_dict(self.critic.state_dict())
         self.critic_optim = optim.Adam(self.critic.parameters(), lr=lr)
 

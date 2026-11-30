@@ -4,9 +4,8 @@ Module to enjoy a trained SAC agent playing MuJoCo Humanoid environment.
 import argparse
 from pathlib import Path
 
-from agent import SAC
 from environment import make_env
-from utils import load_config, record_movie
+from utils import load_config, record_movie, build_agent_for_inference
 
 
 def enjoy(artifact_path: Path, n_episodes: int) -> None:
@@ -15,9 +14,6 @@ def enjoy(artifact_path: Path, n_episodes: int) -> None:
     config = load_config(config_path)
 
     env_name = config["env_name"]
-    hidden_dim = config["hidden_dim"]
-    # Runs anteriores a 2026-07-08 não registram a chave e usavam ReLU.
-    activation = config.get("activation", "relu")
     normalize_obs = config.get("normalize_obs", False)
 
     env, state_dim, action_dim = make_env(
@@ -27,13 +23,7 @@ def enjoy(artifact_path: Path, n_episodes: int) -> None:
         obs_stats_path=artifact_path.parent / "obs_stats.npz" if normalize_obs else None,
     )
 
-    agent = SAC(
-        state_dim,
-        action_dim,
-        hidden_dim,
-        action_space=env.action_space,
-        activation=activation,
-    )
+    agent = build_agent_for_inference(config, state_dim, action_dim, env.action_space)
     agent.load_model(artifact_path)
 
     for episode in range(1, n_episodes + 1):

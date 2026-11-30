@@ -11,6 +11,7 @@ import gymnasium as gym
 import imageio.v3 as iio
 
 from agent import SAC
+from ppo_agent import PPO
 
 
 def set_seed(seed: int) -> None:
@@ -62,3 +63,22 @@ def record_movie(env: gym.Env, agent: SAC, filepath: Path, fps: int):
         macro_block_size=1,
     )
     print("done")
+
+
+def build_agent_for_inference(config: dict, state_dim: int, action_dim: int, action_space):
+    """Instancia SAC ou PPO conforme `algo` do config da run (ausente -> SAC)."""
+    algo = str(config.get("algo", "sac")).lower()
+    # Runs anteriores a 2026-07-08 não registram a chave e usavam ReLU.
+    activation = config.get("activation", "relu")
+    if algo == "ppo":
+        return PPO(
+            state_dim, action_dim, config["hidden_dim"],
+            action_space=action_space, activation=activation,
+            init_log_std=config.get("init_log_std", -0.5),
+        )
+    if algo == "sac":
+        return SAC(
+            state_dim, action_dim, config["hidden_dim"],
+            action_space=action_space, activation=activation,
+        )
+    raise ValueError(f"Algoritmo desconhecido no config: '{algo}'. Use 'sac' ou 'ppo'.")

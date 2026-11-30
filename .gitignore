@@ -224,3 +224,5 @@ src/model.py
 *csv
 *pt
 *backup*
+
+*.npz
